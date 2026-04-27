@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập - PRO-TECH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); min-height: 100vh; }
+        .login-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .btn-google { background-color: #fff; color: #444; border: 1px solid #ddd; border-radius: 50px; font-weight: bold; transition: 0.3s; }
+        .btn-google:hover { background-color: #f1f1f1; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn-google img { width: 20px; margin-right: 10px; }
+        .divider { display: flex; align-items: center; text-align: center; color: #aaa; margin: 20px 0; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #ddd; }
+        .divider:not(:empty)::before { margin-right: .25em; }
+        .divider:not(:empty)::after { margin-left: .25em; }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card login-card p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4">
+                        <a th:href="@{/}" class="text-decoration-none">
+                            <h2 class="text-primary fw-bold"><i class="fas fa-microchip"></i> PRO-TECH</h2>
+                        </a>
+                        <p class="text-muted">Chào mừng bạn quay trở lại!</p>
+                    </div>
+
+                    <a th:href="@{/oauth2/authorization/google}" class="btn btn-google w-100 py-2 mb-3 d-flex justify-content-center align-items-center">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google">
+                        Đăng nhập với Google
+                    </a>
+
+                    <div class="divider">HOẶC</div>
+
+                    <div th:if="${param.error}" class="alert alert-danger text-center rounded-3">
+                        <span th:if="${(session.SPRING_SECURITY_LAST_EXCEPTION != null and session.SPRING_SECURITY_LAST_EXCEPTION.message.contains('disabled')) or param.locked != null}">
+                            <i class="fas fa-lock"></i> Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Admin!
+                        </span>
+                        <span th:unless="${(session.SPRING_SECURITY_LAST_EXCEPTION != null and session.SPRING_SECURITY_LAST_EXCEPTION.message.contains('disabled')) or param.locked != null}">
+                            Tài khoản hoặc mật khẩu không đúng!
+                        </span>
+                    </div>
+                    
+                    <div th:if="${param.logout}" class="alert alert-info text-center rounded-3">Bạn đã đăng xuất thành công.</div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-secondary">Tên đăng nhập / Email</label>
+                            <input type="text" name="username" class="form-control form-control-lg rounded-3 bg-light border-0" required placeholder="Nhập username...">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary">Mật khẩu</label>
+                            <input type="password" name="password" class="form-control form-control-lg rounded-3 bg-light border-0" required placeholder="Nhập mật khẩu...">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm">ĐĂNG NHẬP</button>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <span class="text-muted">Chưa có tài khoản?</span> 
+                        <a th:href="@{/register}" class="text-primary fw-bold text-decoration-none">Đăng ký ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

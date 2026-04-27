@@ -1,0 +1,221 @@
+<nav th:fragment="header" class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3 text-primary" th:href="@{/}">
+            <i class="fas fa-microchip"></i> PRO-TECH
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <form class="d-flex mx-auto w-50" th:action="@{/product/list}" method="get">
+                <div class="input-group">
+                    <input class="form-control rounded-start-pill border-primary" type="search" name="keywords" th:value="${param.keywords}" placeholder="Bạn muốn tìm gì hôm nay?">
+                    <button class="btn btn-primary rounded-end-pill px-4" type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link text-danger fw-bold" th:href="@{/favorite}"><i class="fa-solid fa-heart"></i> Yêu Thích</a>
+                </li>
+                <li class="nav-item me-3">
+                    <a class="nav-link position-relative text-dark fw-bold" th:href="@{/cart}">
+                        <i class="fas fa-shopping-cart fa-lg text-primary"></i> Giỏ hàng
+                        <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-primary rounded-pill px-4 fw-bold" th:href="@{/login}">Đăng nhập</a>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <img th:if="${#authentication.principal instanceof T(org.springframework.security.oauth2.core.user.OAuth2User)}" 
+                             th:src="${#authentication.principal.attributes['picture']}" class="rounded-circle border border-2 border-primary me-2" width="40" height="40">
+                        <img th:unless="${#authentication.principal instanceof T(org.springframework.security.oauth2.core.user.OAuth2User)}" 
+                             src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle border border-2 border-secondary me-2" width="40" height="40">
+                        <span th:text="${#authentication.name}" class="fw-bold text-dark"></span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
+                        <li><a class="dropdown-item py-2" th:href="@{/profile}"><i class="fas fa-user-circle text-primary me-2"></i>Trang cá nhân</a></li>
+                        <li><a class="dropdown-item py-2" th:href="@{/order/history}"><i class="fas fa-history text-success me-2"></i>Lịch sử đơn hàng</a></li>
+                        <li sec:authorize="hasAnyRole('ADMIN', 'STAF')">
+                            <a class="dropdown-item py-2" th:href="@{/admin/revenue}"><i class="fas fa-cogs text-warning me-2"></i>Quản trị viên</a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-danger fw-bold" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <style>
+        .chat-widget-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .chat-btn { width: 60px; height: 60px; border-radius: 50%; font-size: 28px; text-align: center; line-height: 60px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.3s; color: white; }
+        .chat-btn:hover { transform: scale(1.1); }
+        .chat-btn-user { background-color: #0d6efd; }
+        .chat-btn-admin { background-color: #dc3545; }
+        .chat-window { display: none; width: 350px; height: 450px; background: white; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.2); position: absolute; bottom: 80px; right: 0; overflow: hidden; flex-direction: column; }
+        .chat-header { color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; background-color: #f8f9fa; }
+        .chat-footer { padding: 10px; background: white; border-top: 1px solid #ddd; }
+        .u-msg { padding: 8px 12px; border-radius: 15px; margin-bottom: 10px; max-width: 80%; font-size: 14px; clear: both; word-wrap: break-word;}
+        
+        /* Màu tin nhắn */
+        .u-msg.me { background: #0d6efd; color: white; float: right; border-bottom-right-radius: 0; }
+        .u-msg.admin-reply { background: #dc3545; color: white; float: right; border-bottom-right-radius: 0; }
+        .u-msg.other { background: #e2e3e5; color: black; float: left; border-bottom-left-radius: 0; }
+        
+        /* List khách hàng cho Admin */
+        .user-list-item { padding: 12px 15px; border-bottom: 1px solid #ddd; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        .user-list-item:hover { background: #e9ecef; }
+        .user-list-item i { color: #dc3545; font-size: 20px; margin-right: 10px; }
+    </style>
+
+    <div class="chat-widget-container" sec:authorize="!isAuthenticated()">
+        <a th:href="@{/login}" class="chat-btn chat-btn-user d-block text-decoration-none" title="Đăng nhập để Chat"><i class="fas fa-comment-dots"></i></a>
+    </div>
+
+    <div class="chat-widget-container" sec:authorize="isAuthenticated() and !hasAnyRole('ADMIN', 'STAF')">
+        <div id="user-chat-window" class="chat-window">
+            <div class="chat-header bg-primary">
+                <span><i class="fas fa-headset me-2"></i> CSKH PRO-TECH</span>
+                <i class="fas fa-times" style="cursor:pointer;" onclick="toggleUserChat()"></i>
+            </div>
+            <div class="chat-body" id="userChatBody"></div>
+            <div class="chat-footer input-group">
+                <input type="text" id="userChatInput" class="form-control" placeholder="Nhập tin nhắn...">
+                <button class="btn btn-primary" onclick="sendUserMsg()" type="button"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <div class="chat-btn chat-btn-user" onclick="toggleUserChat()"><i class="fas fa-comment-dots"></i></div>
+    </div>
+
+    <div class="chat-widget-container" sec:authorize="hasAnyRole('ADMIN', 'STAF')">
+        <div id="admin-chat-window" class="chat-window" style="width: 380px; height: 500px;">
+            <div class="chat-header bg-danger">
+                <span id="adminChatTitle"><i class="fas fa-users me-2"></i> Khách hàng cần hỗ trợ</span>
+                <div>
+                    <i class="fas fa-arrow-left me-3" id="adminBackBtn" style="cursor:pointer; display:none;" onclick="showAdminUserList()"></i>
+                    <i class="fas fa-times" style="cursor:pointer;" onclick="toggleAdminChat()"></i>
+                </div>
+            </div>
+            
+            <div id="adminUserListBody" class="chat-body p-0"></div>
+
+            <div id="adminChatContent" style="display:none; flex: 1; flex-direction: column;">
+                <div id="adminChatBox" class="chat-body"></div>
+                <div class="chat-footer input-group">
+                    <input type="text" id="adminReplyInput" class="form-control" placeholder="Nhập tin nhắn trả lời...">
+                    <button class="btn btn-danger" onclick="sendAdminReply()" type="button"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="chat-btn chat-btn-admin shadow-lg" onclick="toggleAdminChat()" title="Trợ lý Chat Admin"><i class="fas fa-headset"></i></div>
+    </div>
+
+    <script>
+        // ======= LOGIC DÀNH CHO KHÁCH HÀNG =======
+        let userChatOpen = false;
+        let userChatInterval;
+
+        function toggleUserChat() {
+            userChatOpen = !userChatOpen;
+            document.getElementById('user-chat-window').style.display = userChatOpen ? 'flex' : 'none';
+            if(userChatOpen) { loadUserChat(); userChatInterval = setInterval(loadUserChat, 3000); } 
+            else { clearInterval(userChatInterval); }
+        }
+
+        function loadUserChat() {
+            if(!userChatOpen || typeof $ === 'undefined') return;
+            $.get('/api/chat/history', function(data) {
+                let html = '';
+                data.forEach(msg => {
+                    let type = msg.sender === 'ADMIN' ? 'other' : 'me';
+                    html += `<div class="u-msg ${type}">${msg.content}</div>`;
+                });
+                $('#userChatBody').html(html || '<div class="text-center text-muted small mt-2">Xin chào! Chúng tôi có thể giúp gì cho bạn?</div>');
+                $('#userChatBody').scrollTop($('#userChatBody')[0].scrollHeight);
+            });
+        }
+
+        function sendUserMsg() {
+            let content = $('#userChatInput').val();
+            if(!content.trim() || typeof $ === 'undefined') return;
+            $.post('/api/chat/send', { content: content }, function() {
+                $('#userChatInput').val(''); loadUserChat();
+            });
+        }
+
+        // ======= LOGIC TRẢ LỜI NHANH DÀNH CHO ADMIN =======
+        let adminChatOpen = false;
+        let currentChatUser = "";
+        let adminChatInterval;
+
+        function toggleAdminChat() {
+            adminChatOpen = !adminChatOpen;
+            document.getElementById('admin-chat-window').style.display = adminChatOpen ? 'flex' : 'none';
+            if(adminChatOpen) { showAdminUserList(); } else { clearInterval(adminChatInterval); }
+        }
+
+        function showAdminUserList() {
+            currentChatUser = "";
+            $('#adminChatContent').hide();
+            $('#adminUserListBody').show();
+            $('#adminBackBtn').hide();
+            $('#adminChatTitle').html('<i class="fas fa-users me-2"></i> Khách hàng cần hỗ trợ');
+            clearInterval(adminChatInterval);
+            
+            if(typeof $ === 'undefined') return;
+            $.get('/api/chat/users', function(users) {
+                let html = '';
+                if(users.length === 0) html = '<div class="p-3 text-center text-muted">Chưa có ai nhắn tin</div>';
+                users.forEach(u => {
+                    html += `<div class="user-list-item" onclick="openAdminChatWith('${u}')"><i class="fas fa-user-circle"></i> ${u}</div>`;
+                });
+                $('#adminUserListBody').html(html);
+            });
+        }
+
+        function openAdminChatWith(user) {
+            currentChatUser = user;
+            $('#adminUserListBody').hide();
+            $('#adminChatContent').css('display', 'flex');
+            $('#adminBackBtn').show();
+            $('#adminChatTitle').html('<i class="fas fa-comment-dots me-2"></i> ' + user);
+            
+            loadAdminReplyChat();
+            clearInterval(adminChatInterval);
+            adminChatInterval = setInterval(loadAdminReplyChat, 3000);
+        }
+
+        function loadAdminReplyChat() {
+            if(!adminChatOpen || !currentChatUser || typeof $ === 'undefined') return;
+            $.get('/api/chat/history?user=' + currentChatUser, function(data) {
+                let html = '';
+                data.forEach(msg => {
+                    let type = msg.sender === 'ADMIN' ? 'admin-reply' : 'other';
+                    html += `<div class="u-msg ${type}">${msg.content}</div>`;
+                });
+                $('#adminChatBox').html(html);
+                $('#adminChatBox').scrollTop($('#adminChatBox')[0].scrollHeight);
+            });
+        }
+
+        function sendAdminReply() {
+            let content = $('#adminReplyInput').val();
+            if(!content.trim() || !currentChatUser || typeof $ === 'undefined') return;
+            $.post('/api/chat/send', { content: content, receiver: currentChatUser }, function() {
+                $('#adminReplyInput').val(''); loadAdminReplyChat();
+            });
+        }
+
+        // ======= SỰ KIỆN BẤM PHÍM ENTER =======
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                if(document.activeElement.id === 'userChatInput') { e.preventDefault(); sendUserMsg(); }
+                if(document.activeElement.id === 'adminReplyInput') { e.preventDefault(); sendAdminReply(); }
+            }
+        });
+    </script>
+    </nav>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${event.title} + ' - PRO-TECH'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .article-content { font-size: 1.15rem; line-height: 1.8; color: #333; }
+        .article-image { max-height: 500px; width: 100%; object-fit: cover; border-radius: 12px; }
+        .meta-text { color: #6c757d; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/_header :: header}"></div>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                
+                <a th:href="@{/}" class="text-decoration-none text-secondary mb-4 d-inline-block fw-bold">
+                    <i class="fas fa-arrow-left me-2"></i> Trở về trang chủ
+                </a>
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                    <img th:if="${event.image != null and !event.image.isEmpty()}" 
+                         th:src="${event.image}" 
+                         class="card-img-top article-image img-fluid" alt="Ảnh bài viết">
+                         
+                    <div class="card-body p-4 p-md-5">
+                        
+                        <h1 class="fw-bold text-dark mb-4" th:text="${event.title}"></h1>
+                        
+                        <div class="d-flex flex-wrap align-items-center mb-4 pb-3 border-bottom meta-text bg-light p-3 rounded-3">
+                            <span class="me-4 mb-2 mb-md-0"><i class="fas fa-calendar-alt me-2 text-primary"></i> Bắt đầu: <b th:text="${#dates.format(event.startDate, 'dd/MM/yyyy')}"></b></span>
+                            <span class="me-4 mb-2 mb-md-0"><i class="fas fa-calendar-times me-2 text-danger"></i> Kết thúc: <b th:text="${#dates.format(event.endDate, 'dd/MM/yyyy')}"></b></span>
+                            <span><i class="fas fa-user-shield me-2 text-success"></i> Đăng bởi: Quản trị viên</span>
+                        </div>
+
+                        <div class="article-content mt-4" style="white-space: pre-wrap; text-align: justify;" th:text="${event.summary}">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

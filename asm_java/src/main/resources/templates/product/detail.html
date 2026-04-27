@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${item.name} + ' - PRO-TECH'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .product-img-box { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; }
+        .product-img { max-height: 400px; object-fit: contain; }
+        .btn-add-cart { background-color: #0d6efd; color: white; border-radius: 30px; padding: 12px 30px; font-weight: bold; transition: 0.3s; }
+        .btn-add-cart:hover { background-color: #0b5ed7; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(13,110,253,0.3); }
+        .related-card { transition: 0.3s; border-radius: 12px; border: none; }
+        .related-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .nav-pills .nav-link { color: #555; }
+        .nav-pills .nav-link.active { background-color: #001f3f; color: white; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/_header :: header}"></div>
+
+    <main class="container py-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/product/list}" class="text-decoration-none">Sản phẩm</a></li>
+                <li class="breadcrumb-item active" th:text="${item.name}"></li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <div class="col-md-5">
+                <div class="product-img-box">
+                    <img th:src="@{|/assets/images/${item.image}|}" class="img-fluid product-img" th:alt="${item.name}">
+                </div>
+            </div>
+            
+            <div class="col-md-7">
+                <h2 class="fw-bold text-dark mb-3" th:text="${item.name}"></h2>
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill me-3" th:text="${item.category.name}">Danh mục</span>
+                    <span th:if="${item.available}" class="badge bg-success px-3 py-2 fs-6 rounded-pill"><i class="fas fa-check-circle"></i> Còn hàng</span>
+                    <span th:unless="${item.available}" class="badge bg-danger px-3 py-2 fs-6 rounded-pill"><i class="fas fa-times-circle"></i> Hết hàng</span>
+                </div>
+                
+                <h1 class="text-danger fw-bold mb-4" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></h1>
+                
+                <p class="text-muted lh-lg mb-4">
+                    Sản phẩm chính hãng, bảo hành 12 tháng. Hỗ trợ 1 đổi 1 trong vòng 30 ngày nếu có lỗi từ nhà sản xuất. Giao hàng hỏa tốc trong 2 giờ tại nội thành.
+                </p>
+
+                <ul class="list-unstyled mb-5 text-secondary">
+                    <li class="mb-2"><i class="fas fa-microchip me-2 text-primary"></i> <strong>Mã sản phẩm:</strong> SP-<span th:text="${item.id}"></span></li>
+                    <li class="mb-2"><i class="fas fa-calendar-alt me-2 text-primary"></i> <strong>Ngày ra mắt:</strong> <span th:text="${#dates.format(item.createDate, 'dd-MM-yyyy')}"></span></li>
+                </ul>
+
+                <div class="d-flex gap-3">
+                    <button class="btn btn-add-cart w-50" th:attr="onclick='addToCart(' + ${item.id} + ')'" th:disabled="${!item.available}">
+                        <i class="fas fa-cart-plus me-2"></i> THÊM VÀO GIỎ HÀNG
+                    </button>
+                    <button th:onclick="|toggleFavorite(${item.id})|" class="btn btn-outline-danger rounded-circle p-0" style="width: 50px; height: 50px;" title="Thêm/Bỏ yêu thích">
+                        <i class="far fa-heart fs-4 lh-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 mt-5">
+            <div class="card-body p-4 p-lg-5">
+                
+                <ul class="nav nav-pills mb-4 border-bottom pb-3" id="productTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold px-4 rounded-pill" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab">
+                            <i class="fas fa-list-ul me-2"></i>Thông số kỹ thuật
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold px-4 rounded-pill" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                            <i class="fas fa-star text-warning me-2"></i>Đánh giá sản phẩm
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="productTabsContent">
+                    
+                    <div class="tab-pane fade show active" id="specs" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <table class="table table-striped table-bordered mt-3">
+                                    <tbody>
+                                        <tr><th class="w-25 text-secondary">Tên sản phẩm</th><td th:text="${item.name}"></td></tr>
+                                        <tr><th class="text-secondary">Thương hiệu</th><td th:text="${item.category.name}"></td></tr>
+                                        <tr><th class="text-secondary">Tình trạng</th><td>Mới 100% Nguyên seal</td></tr>
+                                        <tr><th class="text-secondary">Bảo hành</th><td>12 tháng tại trung tâm ủy quyền</td></tr>
+                                        <tr><th class="text-secondary">Phụ kiện đi kèm</th><td>Máy, Sách hướng dẫn, Cáp sạc</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="reviews" role="tabpanel">
+                        
+                        <div th:if="${message != null}" class="alert alert-success fw-bold">
+                            <i class="fas fa-check-circle"></i> <span th:text="${message}"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-5 border-end mb-4 mb-md-0">
+                                <h5 class="fw-bold mb-3">Gửi đánh giá của bạn</h5>
+                                
+                                <div sec:authorize="isAuthenticated()">
+                                    <form th:action="@{/review/add}" method="post">
+                                        <input type="hidden" name="productId" th:value="${item.id}">
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small fw-bold">Chất lượng:</label>
+                                            <select name="rating" class="form-select border-warning" required>
+                                                <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời</option>
+                                                <option value="4">⭐⭐⭐⭐ Tốt</option>
+                                                <option value="3">⭐⭐⭐ Khá</option>
+                                                <option value="2">⭐⭐ Trung bình</option>
+                                                <option value="1">⭐ Tệ</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea name="comment" class="form-control" rows="4" placeholder="Chia sẻ trải nghiệm của bạn..." required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning w-100 fw-bold rounded-pill text-dark">
+                                            Gửi Đánh Giá
+                                        </button>
+                                    </form>
+                                </div>
+                                <div sec:authorize="!isAuthenticated()" class="text-center py-4 border rounded bg-light">
+                                    <p class="mb-2">Bạn cần đăng nhập để viết đánh giá</p>
+                                    <a th:href="@{/login}" class="btn btn-sm btn-primary px-4 rounded-pill">Đăng Nhập</a>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-7 px-md-4">
+                                <h5 class="fw-bold mb-3">Bình luận từ khách hàng</h5>
+                                
+                                <div th:if="${productReviews == null or productReviews.isEmpty()}" class="text-center text-muted mt-5">
+                                    <i class="far fa-comment-dots fa-3x mb-2 opacity-50"></i>
+                                    <p>Sản phẩm chưa có đánh giá nào.</p>
+                                </div>
+
+                                <div th:each="r : ${productReviews}" class="border-bottom pb-3 mb-4">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong class="text-dark">
+                                            <i class="fas fa-user-circle fs-4 me-2 text-secondary"></i> 
+                                            [[${r.account != null ? r.account.fullname : 'Khách hàng'}]]
+                                        </strong>
+                                        <small class="text-muted" th:text="${#dates.format(r.createDate, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+                                    <div class="text-warning small my-2 ms-4 ps-2">
+                                        <i th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= r.rating ? 'fas fa-star' : 'far fa-star'}"></i>
+                                    </div>
+                                    <p class="mb-0 ms-4 ps-2 text-secondary" th:text="${r.comment}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-5 border-top" th:if="${related != null and !related.isEmpty()}">
+            <h4 class="fw-bold mb-4">SẢN PHẨM CÙNG DANH MỤC</h4>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-4 col-sm-6" th:each="r : ${related}">
+                    <div class="card h-100 related-card shadow-sm text-center p-3 border-0">
+                        <a th:href="@{|/product/detail/${r.id}|}">
+                            <img th:src="@{|/assets/images/${r.image}|}" class="img-fluid mb-3" style="height: 150px; object-fit: contain;">
+                        </a>
+                        <h6 class="fw-bold text-truncate" th:text="${r.name}"></h6>
+                        <h6 class="text-danger fw-bold mt-auto" th:text="${#numbers.formatDecimal(r.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addToCart(id) {
+            $.ajax({
+                type: 'POST',
+                url: '/api/cart/add/' + id,
+                success: function(response) {
+                    alert("Đã thêm sản phẩm vào giỏ hàng!");
+                    $('#cart-count').text(response.totalItems); 
+                },
+                error: function(error) {
+                    alert("Vui lòng đăng nhập hoặc thử lại!");
+                }
+            });
+        }
+
+        function toggleFavorite(productId) {
+            $.ajax({
+                type: 'POST',
+                url: '/api/favorite/toggle/' + productId,
+                success: function(response) {
+                    if (response.status === 'added') {
+                        alert("Đã THÊM sản phẩm vào danh sách yêu thích!");
+                    } else if (response.status === 'removed') {
+                        alert("Đã BỎ sản phẩm khỏi danh sách yêu thích!");
+                    } else if (response.status === 'unauthorized') {
+                        window.location.href = '/login';
+                    }
+                },
+                error: function() {
+                    alert("Vui lòng thử lại!");
+                }
+            });
+        }
+    </script>
+</body>
+</html>

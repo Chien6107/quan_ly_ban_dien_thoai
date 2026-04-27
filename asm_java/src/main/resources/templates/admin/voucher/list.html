@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Mã Giảm Giá</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-microchip text-primary"></i> PRO-TECH ADMIN</a>
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/admin/orders}" class="btn btn-outline-light btn-sm">Đơn Hàng</a>
+                <a th:href="@{/admin/products}" class="btn btn-outline-light btn-sm">Sản Phẩm</a>
+                <a th:href="@{/admin/vouchers}" class="btn btn-primary btn-sm">Voucher</a>
+                <a th:href="@{/admin/events}" class="btn btn-outline-light btn-sm">Bài Đăng</a>
+                <a th:href="@{/admin/reviews}" class="btn btn-outline-light btn-sm">Bình Luận</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0 text-dark"><i class="fas fa-ticket-alt text-warning me-2"></i> MÃ GIẢM GIÁ (VOUCHERS)</h4>
+                <a th:href="@{/admin/vouchers/create}" class="btn btn-success fw-bold"><i class="fas fa-plus"></i> Thêm Voucher Mới</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mã Code</th>
+                            <th>Mô tả</th>
+                            <th>Mức giảm giá</th>
+                            <th>Icon Class</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="v : ${vouchers}">
+                            <td class="fw-bold text-danger fs-5" th:text="${v.code}"></td>
+                            <td class="text-start" th:text="${v.description}"></td>
+                            <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(v.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                            <td><i th:class="${v.iconClass} + ' fa-2x text-' + ${v.colorClass}"></i></td>
+                            <td>
+                                <a th:href="@{|/admin/vouchers/edit/${v.code}|}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i> Sửa</a>
+                                <a th:href="@{|/admin/vouchers/delete/${v.code}|}" class="btn btn-sm btn-danger" onclick="return confirm('Xóa mã giảm giá này?');"><i class="fas fa-trash"></i> Xóa</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

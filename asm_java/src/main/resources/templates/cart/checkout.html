@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán đơn hàng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f5f5fa; }
+        .card { border: none; border-radius: 8px; }
+        .form-check-label { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/_header :: header}"></div>
+
+    <main class="container mt-4 mb-5">
+        <div th:if="${message != null}" class="alert alert-danger fw-bold text-center">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${message}"></span>
+        </div>
+
+        <form th:action="@{/checkout}" method="post">
+            <div class="row">
+                
+                <div class="col-lg-8">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header bg-white fw-bold fs-5 py-3">Thông tin giao hàng</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Họ và tên người nhận</label>
+                                    <input type="text" name="fullname" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Số điện thoại</label>
+                                    <input type="text" name="phone" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Địa chỉ chi tiết</label>
+                                <textarea name="address" class="form-control" rows="2" placeholder="Số nhà, đường, phường/xã..." required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header bg-white fw-bold fs-5 py-3">Chọn hình thức thanh toán</div>
+                        <div class="card-body">
+                            <div class="form-check border border-info rounded p-3 mb-2 bg-light">
+                                <input class="form-check-input ms-1 mt-2" type="radio" name="paymentMethod" id="cash" value="COD" checked>
+                                <label class="form-check-label ms-2 d-flex align-items-center w-100" for="cash">
+                                    <i class="fas fa-money-bill-wave text-success fs-3 me-3"></i>
+                                    <div>
+                                        <strong>Thanh toán tiền mặt</strong><br>
+                                        <small class="text-muted">Thanh toán khi nhận hàng (COD)</small>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="form-check border rounded p-3 mb-2">
+                                <input class="form-check-input ms-1 mt-2" type="radio" name="paymentMethod" id="banking" value="QR">
+                                <label class="form-check-label ms-2 d-flex align-items-center w-100" for="banking">
+                                    <i class="fas fa-qrcode text-primary fs-3 me-3"></i>
+                                    <div>
+                                        <strong>Chuyển khoản / Quét mã QR</strong><br>
+                                        <small class="text-muted">Quét mã QR (VietQR) tự động điền số tiền</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm position-sticky" style="top: 20px;">
+                        <div class="card-header bg-white fw-bold fs-5 py-3">Đơn hàng</div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tổng tiền hàng</span>
+                                <strong th:text="${#numbers.formatDecimal(totalAmount != null ? totalAmount : 0, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Phí vận chuyển</span>
+                                <strong>30,000 đ</strong>
+                            </div>
+
+                            <div class="input-group mb-3 mt-3">
+                                <input type="text" id="voucherInput" class="form-control" placeholder="Nhập mã giảm giá">
+                                <button type="button" class="btn btn-outline-secondary" onclick="applyVoucher()">Áp dụng</button>
+                            </div>
+                            <div id="voucherMessage" class="small mb-2"></div>
+                            
+                            <div class="d-flex justify-content-between mb-2 text-success" id="discountRow" style="display: none !important;">
+                                <span>Giảm giá (Voucher)</span>
+                                <strong id="discountValue">-0 đ</strong>
+                            </div>
+                            <input type="hidden" name="voucherCode" id="hiddenVoucherCode">
+                            
+                            <hr>
+                            
+                            <div class="d-flex justify-content-between mb-4">
+                                <span>Tổng thanh toán</span>
+                                <strong class="text-danger fs-4" th:text="${#numbers.formatDecimal((totalAmount != null ? totalAmount : 0) + 30000, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+                            </div>
+
+                            <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5">Tiến hành đặt hàng</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </main>
+
+    <script th:inline="javascript">
+        /* Lấy biến an toàn */
+        let currentTotal = /*[[${totalAmount != null ? totalAmount : 0}]]*/ 0;
+        let shippingFee = 30000;
+
+        function applyVoucher() {
+            let code = document.getElementById('voucherInput').value;
+            if(!code) return;
+
+            fetch('/api/voucher/check?code=' + code)
+                .then(response => {
+                    if(response.ok) return response.json();
+                    throw new Error("Mã không hợp lệ hoặc hết hạn");
+                })
+                .then(data => {
+                    let discount = data.discountAmount;
+                    document.getElementById('voucherMessage').innerHTML = `<span class="text-success"><i class="fas fa-check-circle"></i> Áp dụng thành công mã ${data.code}!</span>`;
+                    document.getElementById('discountRow').style.setProperty("display", "flex", "important");
+                    document.getElementById('discountValue').innerText = `-${discount.toLocaleString('vi-VN')} đ`;
+                    
+                    let finalTotal = currentTotal + shippingFee - discount;
+                    if(finalTotal < 0) finalTotal = 0;
+                    
+                    document.querySelector('.text-danger.fs-4').innerText = `${finalTotal.toLocaleString('vi-VN')} đ`;
+                    document.getElementById('hiddenVoucherCode').value = data.code;
+                })
+                .catch(error => {
+                    document.getElementById('voucherMessage').innerHTML = `<span class="text-danger"><i class="fas fa-times-circle"></i> ${error.message}</span>`;
+                    document.getElementById('discountRow').style.setProperty("display", "none", "important");
+                    document.getElementById('hiddenVoucherCode').value = "";
+                    document.querySelector('.text-danger.fs-4').innerText = `${(currentTotal + shippingFee).toLocaleString('vi-VN')} đ`;
+                });
+        }
+    </script>
+</body>
+</html>

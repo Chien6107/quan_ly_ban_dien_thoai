@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Chủ - PRO TECH</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f8f9fa; }
+        .category-dropdown:hover .dropdown-menu { display: block; margin-top: 0; border-radius: 0 0 10px 10px; }
+        .dropdown-menu { transition: all 0.3s ease; min-width: 250px; }
+        .dropdown-item.active-cat { background-color: #001f3f !important; color: white !important; font-weight: bold; }
+        .dropdown-item:hover { background-color: #f1f1f1; font-weight: bold; }
+        .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; border: none; border-radius: 12px; overflow: hidden; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .card-img-top { object-fit: contain; padding: 20px; background-color: #fff; border-bottom: 1px solid #f1f1f1; height: 200px;}
+        .btn-navy { background-color: #001f3f; color: #fff; border: none; border-radius: 5px; padding: 8px; transition: 0.3s; }
+        .btn-navy:hover { background-color: #003366; }
+        .page-item.active .page-link { background-color: #001f3f; border-color: #001f3f; color: white; }
+        .page-link { color: #001f3f; border: none; border-radius: 50%; margin: 0 5px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+        .voucher-card { border-left: 5px dashed #dc3545; background-color: #fffafb; }
+        .event-card img { height: 180px; object-fit: cover; }
+        .footer-bg { background-color: #1a1a1a; color: #ccc; }
+        .footer-title { color: #fff; font-weight: bold; position: relative; padding-bottom: 10px; margin-bottom: 20px; }
+        .footer-title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 50px; height: 3px; background-color: #e50000; }
+        .footer-links a { color: #ccc; text-decoration: none; transition: 0.3s; }
+        .footer-links a:hover { color: #e50000; padding-left: 5px; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout/_header :: header}"></div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="dropdown category-dropdown">
+                <button class="btn btn-navy fw-bold px-4 py-2" type="button"><i class="fas fa-bars me-2"></i> DANH MỤC SẢN PHẨM</button>
+                <ul class="dropdown-menu shadow border-0 mt-1">
+                    <li><a class="dropdown-item py-2 fw-bold text-dark" th:classappend="${param.cid == null and param.keywords == null} ? 'active-cat' : ''" th:href="@{/product/list}"><i class="fas fa-th-large me-2"></i> Tất cả sản phẩm</a></li>
+                    <li th:each="c : ${cates}">
+                        <a class="dropdown-item py-2 text-dark" th:classappend="${param.cid != null and param.cid[0] == c.id} ? 'active-cat' : ''" th:href="@{/product/list(cid=${c.id})}" th:text="${c.name}"></a>
+                    </li>
+                </ul>
+            </div>
+            <h5 th:if="${param.keywords != null}" class="text-secondary mb-0">Kết quả cho: <strong class="text-danger" th:text="${param.keywords}"></strong></h5>
+        </div>
+
+        <div th:if="${param.cid == null and param.keywords == null}" id="promoBanner" class="carousel slide mb-5 shadow-sm rounded-4 overflow-hidden" data-bs-ride="carousel" data-bs-interval="3000">
+            <div class="carousel-indicators" th:if="${banners != null and banners.size() > 1}">
+                <button th:each="b, iterStat : ${banners}" type="button" data-bs-target="#promoBanner" th:attr="data-bs-slide-to=${iterStat.index}" th:classappend="${iterStat.index == 0} ? 'active'"></button>
+            </div>
+
+           <div class="carousel-inner">
+    <div th:each="b, iterStat : ${banners}" th:classappend="${iterStat.index == 0} ? 'active'" class="carousel-item" data-bs-interval="3000">
+        <a th:href="${b.link != null and !b.link.isEmpty() ? b.link : '#'}">
+            
+            <img th:src="${b.image.startsWith('http') ? b.image : b.image}" 
+                 class="d-block w-100" 
+                 style="height: 350px; object-fit: cover; object-position: center;">
+                 
+        </a>
+    </div>
+    
+    <div th:if="${banners == null or banners.isEmpty()}" class="carousel-item active">
+        <img src="https://img.freepik.com/free-vector/gradient-sale-background_23-2148934477.jpg" class="d-block w-100" style="height: 350px; object-fit: cover;">
+    </div>
+</div>
+
+            <button th:if="${banners != null and banners.size() > 1}" class="carousel-control-prev" type="button" data-bs-target="#promoBanner" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+            </button>
+            <button th:if="${banners != null and banners.size() > 1}" class="carousel-control-next" type="button" data-bs-target="#promoBanner" data-bs-slide="next">
+                <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+            </button>
+        </div>
+        
+        <h3 class="fw-bold mb-4 mt-5 text-uppercase" style="border-left: 5px solid #001f3f; padding-left: 10px;">Sản Phẩm Của Cửa Hàng</h3>
+        <div th:if="${items == null or items.isEmpty()}" class="text-center py-5 bg-white shadow-sm rounded-4">
+            <i class="fas fa-box-open fa-3x text-muted mb-3"></i><h6 class="text-muted">Không có sản phẩm nào phù hợp!</h6>
+        </div>
+        <div class="row g-4" th:if="${items != null and !items.isEmpty()}">
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6" th:each="p : ${items}">
+                <div class="card h-100 product-card shadow-sm text-center">
+                    <a th:href="@{|/product/detail/${p.id}|}"><img th:src="@{|/assets/images/${p.image}|}" class="card-img-top img-fluid"></a>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="fw-bold text-truncate" th:text="${p.name}"></h6>
+                        <h5 class="text-danger fw-bold mt-auto" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></h5>
+                        <div class="d-flex gap-2 mt-3">
+                            <button th:attr="onclick='addToCart(' + ${p.id} + ')'" class="btn btn-navy flex-grow-1 fw-bold shadow-sm"><i class="fas fa-cart-plus"></i> MUA</button>
+                            <button th:onclick="|toggleFavorite(${p.id})|" class="btn btn-outline-danger px-3 shadow-sm" title="Yêu thích"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav aria-label="Page navigation" th:if="${items != null and items.totalPages > 1}" class="mt-5 text-center">
+            <ul class="pagination justify-content-center shadow-sm d-inline-flex bg-white p-2 rounded-pill">
+                <li class="page-item" th:classappend="${items.first} ? 'disabled'"><a class="page-link fw-bold" th:href="@{/product/list(p=${items.number - 1})}"><i class="fas fa-chevron-left"></i></a></li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, items.totalPages - 1)}" th:classappend="${items.number == i} ? 'active'"><a class="page-link fw-bold shadow-sm" th:href="@{/product/list(p=${i})}" th:text="${i + 1}">1</a></li>
+                <li class="page-item" th:classappend="${items.last} ? 'disabled'"><a class="page-link fw-bold" th:href="@{/product/list(p=${items.number + 1})}"><i class="fas fa-chevron-right"></i></a></li>
+            </ul>
+        </nav>
+
+        <div class="mt-5 pt-4">
+            <h3 class="fw-bold mb-4 text-uppercase" style="border-left: 5px solid #28a745; padding-left: 10px;">Sự Kiện Nổi Bật</h3>
+            <div class="row g-4" th:if="${events != null and !events.isEmpty()}">
+                <div class="col-md-6" th:each="e : ${events}">
+                    <div class="card event-card shadow-sm border-0 rounded-4 overflow-hidden">
+                        <img th:src="${e.image}" class="card-img-top" alt="Event">
+                        <div class="card-body">
+                            <h5 class="fw-bold" th:text="${e.title}"></h5>
+                            <p class="text-muted small"><i class="far fa-calendar-alt"></i> <span th:text="${#dates.format(e.startDate, 'dd/MM/yyyy')}"></span> - <span th:text="${#dates.format(e.endDate, 'dd/MM/yyyy')}"></span></p>
+                            <p class="card-text text-secondary" th:text="${e.summary}"></p>
+                            <a th:href="@{|/event/detail/${e.id}|}" class="btn btn-outline-success btn-sm">Xem chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4" th:if="${events == null or events.isEmpty()}">
+                <div class="col-md-6">
+                    <div class="card event-card shadow-sm border-0 rounded-4 overflow-hidden">
+                        <img src="https://img.freepik.com/free-vector/modern-sale-banner-template-with-fluid-shapes_1361-1430.jpg" class="card-img-top">
+                        <div class="card-body">
+                            <h5 class="fw-bold">Lễ Hội Công Nghệ - Giảm Giá 50%</h5>
+                            <p class="text-muted small"><i class="far fa-calendar-alt"></i> 10/11/2026 - 20/11/2026</p>
+                            <p class="card-text text-secondary">Cơ hội sở hữu thiết bị với ưu đãi chưa từng có...</p>
+                            <a href="#" class="btn btn-outline-success btn-sm">Xem chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4">
+            <h3 class="fw-bold mb-4 text-uppercase text-danger" style="border-left: 5px solid #dc3545; padding-left: 10px;">Voucher Khuyến Mãi</h3>
+            <div class="row g-3" th:if="${vouchers != null and !vouchers.isEmpty()}">
+                <div class="col-md-4" th:each="v : ${vouchers}">
+                    <div class="card voucher-card shadow-sm p-3">
+                        <div class="d-flex align-items-center">
+                            <div th:class="${v.colorClass} + ' text-white rounded p-3 me-3 text-center'" style="width: 80px;">
+                                <i th:class="${v.iconClass} + ' fa-2x'"></i>
+                            </div>
+                            <div>
+                                <h5 th:class="${#strings.replace(v.colorClass, 'bg-', 'text-')} + ' fw-bold mb-1'" th:text="'GIẢM ' + ${#numbers.formatDecimal(v.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></h5>
+                                <p class="text-muted small mb-1" th:text="${v.description}"></p>
+                                <span class="badge bg-dark">Mã: <span class="fw-bold text-warning" th:text="${v.code}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3" th:if="${vouchers == null or vouchers.isEmpty()}">
+                 <div class="col-md-4">
+                    <div class="card voucher-card shadow-sm p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger text-white rounded p-3 me-3 text-center" style="width: 80px;"><i class="fas fa-ticket-alt fa-2x"></i></div>
+                            <div>
+                                <h5 class="text-danger fw-bold mb-1">GIẢM 500K</h5>
+                                <p class="text-muted small mb-1">Đơn tối thiểu 10 Triệu</p>
+                                <span class="badge bg-dark">Mã: <span class="fw-bold text-warning">PRO500</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-4 mb-5">
+            <h3 class="fw-bold mb-4 text-uppercase" style="border-left: 5px solid #ffc107; padding-left: 10px;">Bình Luận Nổi Bật</h3>
+            <div class="row g-4" th:if="${reviews != null and !reviews.isEmpty()}">
+                <div class="col-md-4" th:each="r : ${reviews}">
+                    <div class="card shadow-sm border-0 h-100 p-3 bg-white rounded-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img th:src="@{'https://ui-avatars.com/api/?name=' + ${r.account.fullname} + '&background=random'}" class="rounded-circle me-3" width="50">
+                            <div>
+                                <h6 class="fw-bold mb-0" th:text="${r.account.fullname}"></h6>
+                                <div class="text-warning small">
+                                    <i class="fas fa-star" th:each="i: ${#numbers.sequence(1, r.rating)}"></i>
+                                    <i class="far fa-star" th:if="${r.rating < 5}" th:each="i: ${#numbers.sequence(r.rating + 1, 5)}"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted fst-italic" th:text="${r.comment}"></p>
+                    </div>
+                </div>
+            </div>
+             <div class="row g-4" th:if="${reviews == null or reviews.isEmpty()}">
+                 <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3 bg-white rounded-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="https://ui-avatars.com/api/?name=Nguyen+A&background=random" class="rounded-circle me-3" width="50">
+                            <div>
+                                <h6 class="fw-bold mb-0">Nguyễn Văn A</h6>
+                                <div class="text-warning small"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                            </div>
+                        </div>
+                        <p class="text-muted fst-italic">"Sản phẩm rất tuyệt vời. Giao hàng nhanh, đóng gói cẩn thận."</p>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+    </div> 
+
+    <footer class="footer-bg pt-5 pb-4 mt-5">
+        <div class="container text-md-left">
+            <div class="row text-md-left">
+                <div class="col-md-4 col-lg-4 col-xl-4 mx-auto mt-3">
+                    <h5 class="footer-title">PRO-TECH</h5>
+                    <p class="text-muted mb-4">Hệ thống phân phối các sản phẩm công nghệ uy tín, chính hãng. Cam kết mang lại trải nghiệm tuyệt vời nhất cho khách hàng.</p>
+                    <p><i class="fas fa-home mr-3 text-secondary"></i> Tầng 5 tòa nhà FPT, Đà Nẵng</p>
+                    <p><i class="fas fa-envelope mr-3 text-secondary"></i> cskh@protech.com</p>
+                    <p><i class="fas fa-phone mr-3 text-secondary"></i> 1900 6868</p>
+                </div>
+
+                <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3 footer-links">
+                    <h5 class="footer-title">BÀI ĐĂNG GẦN ĐÂY</h5>
+                    <div class="mb-3">
+                        <a href="#">Đánh giá chi tiết Samsung Galaxy S24 Ultra - Có đáng mua?</a>
+                        <p class="text-secondary small mt-1"><i class="far fa-clock"></i> 20/10/2026</p>
+                    </div>
+                    <div class="mb-3">
+                        <a href="#">Top 5 Laptop sinh viên đáng mua nhất mùa tựu trường</a>
+                        <p class="text-secondary small mt-1"><i class="far fa-clock"></i> 15/10/2026</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4 col-lg-4 col-xl-4 mx-auto mt-3">
+                    <h5 class="footer-title">ĐĂNG KÝ NHẬN TIN MỚI</h5>
+                    <p class="text-muted mb-3">Đăng ký để không bỏ lỡ các đợt Voucher giảm giá cực khủng và Sự kiện từ PRO-TECH.</p>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control py-2" placeholder="Nhập Email của bạn...">
+                        <button class="btn btn-danger px-4" type="button"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="d-flex gap-3 mt-4">
+                        <a href="#" class="text-white fs-4"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white fs-4"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="text-white fs-4"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addToCart(id) {
+            $.ajax({
+                type: 'POST', url: '/api/cart/add/' + id,
+                success: function(response) { alert("Thêm giỏ hàng thành công!"); $('#cart-count').text(response.totalItems); },
+                error: function() { alert("Vui lòng thử lại!"); }
+            });
+        }
+        function toggleFavorite(productId) {
+            $.ajax({
+                type: 'POST', url: '/api/favorite/toggle/' + productId,
+                success: function(response) {
+                    if (response.status === 'added') alert("Đã THÊM vào yêu thích!");
+                    else if (response.status === 'removed') alert("Đã BỎ yêu thích!");
+                    else if (response.status === 'unauthorized') window.location.href = '/login';
+                },
+                error: function() { alert("Vui lòng thử lại!"); }
+            });
+        }
+    </script>
+</body>
+</html>

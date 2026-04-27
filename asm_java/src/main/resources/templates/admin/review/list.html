@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Bình Luận</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-microchip text-primary"></i> PRO-TECH ADMIN</a>
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/admin/orders}" class="btn btn-outline-light btn-sm">Đơn Hàng</a>
+                <a th:href="@{/admin/products}" class="btn btn-outline-light btn-sm">Sản Phẩm</a>
+                <a th:href="@{/admin/vouchers}" class="btn btn-outline-light btn-sm">Voucher</a>
+                <a th:href="@{/admin/events}" class="btn btn-outline-light btn-sm">Bài Đăng</a>
+                <a th:href="@{/admin/reviews}" class="btn btn-primary btn-sm">Bình Luận</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h4 class="fw-bold mb-0 text-dark"><i class="fas fa-comments text-primary me-2"></i> KIỂM DUYỆT BÌNH LUẬN (REVIEWS)</h4>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark text-center">
+                        <tr>
+                            <th>Sản Phẩm</th>
+                            <th>Khách Hàng</th>
+                            <th>Đánh giá</th>
+                            <th class="text-start">Nội dung bình luận</th>
+                            <th>Ngày đăng</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reviews}" class="text-center">
+                            <td class="fw-bold" th:text="${r.product != null ? r.product.name : 'N/A'}"></td>
+                            <td th:text="${r.account != null ? r.account.fullname : 'Ẩn danh'}"></td>
+                            <td class="text-warning">
+                                <i th:each="i : ${#numbers.sequence(1, 5)}" 
+                                   th:class="${i <= r.rating ? 'fas fa-star' : 'far fa-star'}"></i>
+                            </td>
+                            <td class="text-start text-break" style="max-width: 250px;" th:text="${r.comment}"></td>
+                            <td th:text="${#dates.format(r.createDate, 'dd/MM/yyyy')}"></td>
+                            
+                            <td>
+                                <span th:if="${r.isApproved == true}" class="badge bg-success">Đã duyệt</span>
+                                <span th:if="${r.isApproved == false}" class="badge bg-warning text-dark">Chờ duyệt</span>
+                            </td>
+
+                            <td>
+                                <a th:if="${r.isApproved == false}" th:href="@{|/admin/reviews/approve/${r.id}|}" class="btn btn-sm btn-success fw-bold me-1">
+                                    <i class="fas fa-check"></i> Duyệt
+                                </a>
+                                <a th:href="@{|/admin/reviews/delete/${r.id}|}" class="btn btn-sm btn-danger fw-bold" onclick="return confirm('Xóa vĩnh viễn bình luận này?');">
+                                    <i class="fas fa-trash-alt"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${reviews == null or reviews.isEmpty()}">
+                            <td colspan="7" class="text-center py-5 text-muted">Chưa có bình luận nào!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

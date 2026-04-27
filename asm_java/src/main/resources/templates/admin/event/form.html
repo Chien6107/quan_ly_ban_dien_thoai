@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật Bài đăng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-5">
+    <div class="container">
+        <div class="card shadow border-0 rounded-4 mx-auto" style="max-width: 800px;">
+            <div class="card-header bg-info text-white py-3">
+                <h4 class="mb-0 fw-bold">Thông tin Bài Đăng Sự Kiện</h4>
+            </div>
+            <div class="card-body p-4">
+                <form th:action="@{/admin/events/save}" th:object="${event}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tiêu đề bài viết</label>
+                        <input th:field="*{title}" type="text" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đường dẫn hình ảnh (URL)</label>
+                        <input th:field="*{image}" type="text" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Ngày bắt đầu</label>
+                            <input th:field="*{startDate}" type="date" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Ngày kết thúc</label>
+                            <input th:field="*{endDate}" type="date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nội dung chi tiết (Summary)</label>
+                        <textarea th:field="*{summary}" class="form-control" rows="6" required></textarea>
+                    </div>
+                    <hr>
+                    <button type="submit" class="btn btn-info text-white fw-bold px-4">Lưu Bài Đăng</button>
+                    <a th:href="@{/admin/events}" class="btn btn-secondary">Hủy bỏ</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

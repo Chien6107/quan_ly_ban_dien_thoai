@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật Sản Phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-microchip text-primary"></i> PRO-TECH ADMIN</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-primary text-white py-3 text-center rounded-top-4">
+                        <h4 class="fw-bold mb-0"><i class="fas fa-box-open me-2"></i> THÔNG TIN SẢN PHẨM</h4>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        
+                        <form th:action="@{/admin/products/save}" th:object="${product}" method="post">
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-secondary">Tên Sản Phẩm <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{name}" class="form-control form-control-lg bg-light" required placeholder="Nhập tên sản phẩm...">
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary">Giá Bán (VNĐ) <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" th:field="*{price}" class="form-control form-control-lg bg-light text-danger fw-bold" required>
+                                </div>
+                                <div class="col-md-6 mt-4 mt-md-0">
+                                    <label class="form-label fw-bold text-secondary">Tên File Ảnh <small class="text-muted">(VD: iphone-14.jpg)</small></label>
+                                    <input type="text" th:field="*{image}" class="form-control form-control-lg bg-light">
+                                </div>
+                            </div>
+
+                            <div class="row mb-5">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary">Danh Mục</label>
+                                    <select th:field="*{category.id}" class="form-select form-select-lg bg-light">
+                                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mt-4 mt-md-0">
+                                    <label class="form-label fw-bold text-secondary w-100">Trạng Thái Bán</label>
+                                    <div class="d-flex gap-4 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" th:field="*{available}" value="true" id="av_true">
+                                            <label class="form-check-label text-success fw-bold" for="av_true"><i class="fas fa-check-circle"></i> Đang bán</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" th:field="*{available}" value="false" id="av_false">
+                                            <label class="form-check-label text-danger fw-bold" for="av_false"><i class="fas fa-times-circle"></i> Ngừng bán</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between border-top pt-4">
+                                <a th:href="@{/admin/products}" class="btn btn-outline-secondary px-4 fw-bold rounded-pill">
+                                    <i class="fas fa-arrow-left"></i> Quay lại
+                                </a>
+                                <button type="submit" class="btn btn-success px-5 fw-bold rounded-pill shadow-sm fs-5">
+                                    <i class="fas fa-save"></i> LƯU DỮ LIỆU
+                                </button>
+                            </div>
+                        </form>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
